@@ -1,0 +1,480 @@
+{
+ "start": "2026-12-07T03:29:26.410Z",
+ "round": 3,
+ "idle": 0,
+ "errors": 0,
+ "status": "open",
+ "history": [
+  {
+   "at": "2026-12-07T03:54:41.248Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "fail",
+   "fails": 11,
+   "round": 0,
+   "reused": false,
+   "stopHookActive": false,
+   "decision": "block",
+   "reason": "11 FAILs remain (not a round: the gate has not been run by hand in this build yet):"
+  },
+  {
+   "at": "2026-12-07T03:58:29.468Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 14,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-07T03:58:54.149Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 14,
+   "round": 1,
+   "reused": true,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-07T04:02:16.519Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 2,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-07T04:04:26.319Z",
+   "mode": "manual",
+   "status": "open",
+   "fails": 1,
+   "round": 3,
+   "reused": true,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "index.html",
+  "url": null,
+  "root": null,
+  "kind": "service",
+  "category": "mobile car detailing",
+  "primary": "Book a detail",
+  "rounds": 3,
+  "start": "2026-12-07T03:29:26.410Z",
+  "by": "gate.mjs --start"
+ },
+ "roundKey": "b5a01c1e12f13452:5e1b164a",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "b5a01c1e12f13452",
+ "page": "index.html",
+ "found": {
+  "fails": [
+   {
+    "check": "no-visual",
+    "where": "section#book \"Book a detail\"",
+    "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "section#book \"Book a detail\""
+    ]
+   },
+   {
+    "check": "phone-number",
+    "where": "div.wrap > div.grid.grid--top > div.span-5 > p.stack-4:nth-of-type(2) \"(506) 343-1333\"",
+    "msg": "a US phone number: \"(506) 343-1333\"; a visitor can dial it and reach a stranger",
+    "fix": "drop the number and its tel: link (a \"Request a call\" form may stand in), unless the brief gives the number",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "phone-number"
+    ],
+    "wheres": [
+     "div.wrap > div.grid.grid--top > div.span-5 > p.stack-4:nth-of-type(2) \"(506) 343-1333\""
+    ]
+   },
+   {
+    "check": "phone-number",
+    "where": "div.grid.grid--top > div.span-5 > p.stack-4:nth-of-type(2) > a.link \"tel:+15063431333\"",
+    "msg": "a tel: link calls a number in a real dialable format: \"tel:+15063431333\"; a visitor can dial it and reach a stranger",
+    "fix": "drop the number and its tel: link (a \"Request a call\" form may stand in), unless the brief gives the number",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "phone-number"
+    ],
+    "wheres": [
+     "div.grid.grid--top > div.span-5 > p.stack-4:nth-of-type(2) > a.link \"tel:+15063431333\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "div.grid.grid--top > form.form.span-6 > div.btn-row > button.btn.btn--primary \"Book a detail\"",
+    "msg": "starts \"color\" (0.1 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "div.grid.grid--top > form.form.span-6 > div.btn-row > button.btn.btn--primary \"Book a detail\""
+    ]
+   },
+   {
+    "check": "hero-lines",
+    "where": "section.hero h1",
+    "msg": "the check fills the h1 to 45 characters (this hero's maxChars in heroes.json), not the page's own: it takes 4 lines at 1440, 3 at most",
+    "fix": "the check fills the h1 to this hero's maxChars, not your own: take the next type pairing the deal printed (start.mjs); when the h1 is final and fits, waive it (target: section.hero h1)",
+    "widths": [
+     1440
+    ],
+    "from": "layout",
+    "ids": [
+     "hero-lines"
+    ],
+    "wheres": [
+     "section.hero h1"
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "scroll-reveal",
+    "where": "section#visit \"How a mobile detail goes Book online wit\"",
+    "msg": "starts \"opacity\" (0.4 s) the moment it is scrolled into view (an IntersectionObserver) on div.mo-ph__words (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section#promise > div.wrap > p.mo-wh__text \"If you’ve got the time, we’ve got the sh\"",
+    "msg": "starts \"color\" (0.2 s) the moment it is scrolled into view (an IntersectionObserver) on span.mo-w:nth-of-type(1) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "pinned",
+    "where": "section#visit > div.wrap.mo-ph \"How a mobile detail goes Book online wit\"",
+    "msg": "held on screen for 2 screens of scroll (position: sticky) while the page moves on (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)",
+    "fix": "let the section scroll with the page",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-only",
+    "where": "section#plan \"Monthly maintenance plan, April to Augus\"",
+    "msg": "the section is only text: no picture, icon, mock or effect in it",
+    "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cta",
+    "where": "section#visit \"How a mobile detail goes\"",
+    "msg": "a section over 1.5 screens long with no link or button in it",
+    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "main#top > section.hero.hero--split / section#services",
+    "msg": "178px between these sections, -41% against the median 301px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#services / section#visit",
+    "msg": "170px between these sections, -44% against the median 301px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#coatings / section#work",
+    "msg": "186px between these sections, -30% against the median 266px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#fleet / section#book",
+    "msg": "427px between these sections, +42% against the median 301px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-set",
+    "where": "div.wrap > div.grid.grid--top > div.frame.frame--photo:nth-of-type(3) > img.frame__img \"client-after.jpg\"",
+    "msg": "9 photographs in more than one look: saturation from 0.08 to 0.44; the odd one out is client-after.jpg",
+    "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-credit",
+    "where": "(the page text)",
+    "msg": "1 library source (wikimedia): the page credits wikimedia; confirm each shows the client's own product, place or people",
+    "fix": "confirm the library photograph shows the client's own product, place or people; otherwise replace it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "header.nav.nav--split > div.wrap.nav__bar > a.nav__logo \"Detail Boss\"",
+    "msg": "\"Detail Boss\" opens a section headed \"Mobile car detailing in KV and Saint John\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(1) > a.nav__link \"Services\"",
+    "msg": "\"Services\" opens a section headed \"Detailing for cars, boats and RVs\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-current",
+    "where": "header.nav.nav--split",
+    "msg": "the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
+    "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "button-contrast",
+    "where": "div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary \"See services\"",
+    "msg": "the button \"See services\" (#dee1e3) stands only 1.20:1 off the ground around it: it reads as part of the ground, or as switched off",
+    "fix": "give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "header.nav.nav--split > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"book a detail\"",
+    "msg": "\"book a detail\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-air",
+    "where": "section#fleet \"Fleet and dealership detailing on site W\"",
+    "msg": "the content fills 53% of the section's height (478 of 900px): 55% or more (40% WARN) (SR-3)",
+    "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cta",
+    "where": "section#services \"Detailing for cars, boats and RVs\"",
+    "msg": "a section over 1.5 screens long with no link or button in it",
+    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#book / footer#contact",
+    "msg": "339px between these sections, +56% against the median 218px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "proximity",
+    "where": "section#work > div.wrap > div.grid.grid--top > div.frame.frame--photo:nth-of-type(2) \"Customer reviews and before-and-after ph\"",
+    "msg": "stacked at this width, the visual starts 14px under the text and buttons above it (\"Customer reviews and before-an\"): it reads glued to them",
+    "fix": "give the stacked split the section's own gap between text and visual (40px or more on a phone)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "orphan",
+    "where": "div.grid.grid--top > div.span-5 > ul.rows > li:nth-of-type(2) \"Ceramic coating System X 9H coating with\"",
+    "msg": "its last line holds only \"$499.99\" (and 1 more like it: \"Paint coating 2-year, 3-\")",
+    "fix": "rebalance the text (text-wrap: pretty, or a shorter line) so the last line holds more than one short word",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 138,
+   "layout": 3
+  }
+ },
+ "open": [
+  {
+   "check": "phone-number",
+   "where": "div.grid.grid--top > div.span-5 > p.stack-4:nth-of-type(2) > a.link \"tel:+15063431333\"",
+   "msg": "a tel: link calls a number in a real dialable format: \"tel:+15063431333\"; a visitor can dial it and reach a stranger",
+   "fix": "drop the number and its tel: link (a \"Request a call\" form may stand in), unless the brief gives the number",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "phone-number"
+   ],
+   "wheres": [
+    "div.grid.grid--top > div.span-5 > p.stack-4:nth-of-type(2) > a.link \"tel:+15063431333\""
+   ]
+  }
+ ],
+ "waived": [
+  {
+   "check": "no-visual",
+   "where": "section#book \"Book a detail\"",
+   "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "section#book \"Book a detail\""
+   ],
+   "reason": "the booking form is the section's content; the skill's own section rules allow a booking form without a picture, once a page"
+  },
+  {
+   "check": "phone-number",
+   "where": "div.wrap > div.grid.grid--top > div.span-5 > p.stack-4:nth-of-type(2) \"(506) 343-1333\"",
+   "msg": "a US phone number: \"(506) 343-1333\"; a visitor can dial it and reach a stranger",
+   "fix": "drop the number and its tel: link (a \"Request a call\" form may stand in), unless the brief gives the number",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "phone-number"
+   ],
+   "wheres": [
+    "div.wrap > div.grid.grid--top > div.span-5 > p.stack-4:nth-of-type(2) \"(506) 343-1333\""
+   ],
+   "reason": "the client's brief gives this number as its own booking line, on its current site and in its terms"
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "div.grid.grid--top > form.form.span-6 > div.btn-row > button.btn.btn--primary \"Book a detail\"",
+   "msg": "starts \"color\" (0.1 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "div.grid.grid--top > form.form.span-6 > div.btn-row > button.btn.btn--primary \"Book a detail\""
+   ],
+   "reason": "the submit button has no reveal: its only transition is the kit's own 0.1 s hover colour step, and a real-browser replay at 390 fired no transition when it scrolled into view"
+  },
+  {
+   "check": "hero-lines",
+   "where": "section.hero h1",
+   "msg": "the check fills the h1 to 45 characters (this hero's maxChars in heroes.json), not the page's own: it takes 4 lines at 1440, 3 at most",
+   "fix": "the check fills the h1 to this hero's maxChars, not your own: take the next type pairing the deal printed (start.mjs); when the h1 is final and fits, waive it (target: section.hero h1)",
+   "widths": [
+    1440
+   ],
+   "from": "layout",
+   "ids": [
+    "hero-lines"
+   ],
+   "wheres": [
+    "section.hero h1"
+   ],
+   "reason": "the client's own h1 is 41 characters and sets on 3 lines at every width; the stress pads it to 45 characters with words the page will never carry"
+  }
+ ],
+ "warnCount": 21,
+ "at": "2026-12-07T04:04:26.319Z",
+ "session": "4894179e-acca-5984-97f0-f66bf25515f6",
+ "manual": true,
+ "openTold": true
+}

@@ -1,0 +1,21 @@
+{
+  "moments": [
+    {
+      "id": "photo-chapters",
+      "at": "2026-12-07T03:29:26.537Z",
+      "seed": "13a8ea90"
+    },
+    {
+      "id": "word-highlight",
+      "at": "2026-12-07T03:29:26.537Z",
+      "seed": "13a8ea90"
+    }
+  ],
+  "palettes": [],
+  "types": [],
+  "dealt": [
+    "fraunces",
+    "literata",
+    "schibsted"
+  ]
+}

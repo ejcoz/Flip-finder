@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en" data-type="service" data-radius="soft" data-buttons="tonal" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Detail Boss Mobile: mobile car detailing in KV and Saint John</title>
+<meta name="description" content="Detail Boss Mobile details cars, boats and RVs at your home or office in the Kennebecasis Valley, Saint John and nearby. Book online, we bring the rest.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Detail Boss Mobile: mobile car detailing in KV and Saint John">
+<meta property="og:description" content="Car, boat and RV detailing at your home or office. Fully insured and licensed, open seven days.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f3f5f7">
+<!-- <link rel="canonical" href="https://www.detailbossnb.com/"> -->
+<meta name="site-kind" content="other">
+<meta name="page-type" content="service">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<style>
+:root {
+  --p-bg: #f3f5f7; --p-surface: #e6e8eb; --p-ink: #10151c; --p-muted: #5c6167;
+  --p-accent: #1c5fd6; --p-accent-ink: #f3f5f7; --p-action: #1c5fd6; --p-action-ink: #f3f5f7;
+  --p-inv-bg: #10151c; --p-inv-surface: #1d2229; --p-inv-ink: #f3f5f7; --p-inv-muted: #93979c;
+  --p-inv-accent: #1c5fd6; --p-inv-accent-ink: #f3f5f7; --p-inv-action: #1c5fd6; --p-inv-action-ink: #f3f5f7;
+  --font-display: "Hanken Grotesk", system-ui, sans-serif;
+  --font-text: "Hanken Grotesk", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.038em;
+}
+</style>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/photo-chapters/moment.js">
+<link rel="modulepreload" href="assets/moments/word-highlight/moment.js">
+<!-- page CSS: the booking form's panel and the photographs' ratios inside their frames -->
+<style>
+  #book .form { background: var(--surface); padding: var(--s-7); border-radius: var(--r-lg); }
+  .ratio-45 { aspect-ratio: 4 / 5; }
+  .ratio-11 { aspect-ratio: 1 / 1; }
+  @media (max-width: 639px) {
+    #book .form { padding: var(--s-5); }
+    #fleet .grid > .frame.frame--photo { aspect-ratio: 4 / 5; }
+    #book textarea { min-height: 220px; }
+    #fleet .frame.start-7 { margin-top: var(--s-6); }
+  }
+</style>
+</head>
+<body>
+<!-- type: service (mobile car detailing; site-kind other)
+     deal: hero split, nav nav-split, close close-photo re-dealt to close-type (no unused photograph left for it),
+           footer footer-columns, rhythm dark-band (the coatings section), buttons tonal, mark ring, grounds none
+     palette: the client's own colours through start.mjs brand (the logo's black and blue on a cool white ground)
+     type: hanken (a plain grotesk from the service list: the dealt serif pairings clash with the logo's capitals, and schibsted failed hero-lines)
+     moments: photo-chapters in #visit, word-highlight in #promise -->
+
+<header class="nav nav--split">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>Detail Boss</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#services">Services <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <a class="menu-card span-4" href="#services">
+              <div class="panel"><img class="frame__img" src="assets/img/photo-f191269170-960.webp" alt="A dark blue hatchback being rinsed with a pressure washer" data-source="stand-in" data-subject="stand-in"></div>
+              <span class="t-card">Auto detailing</span>
+              <span class="t-small muted">Interior, exterior and full packages</span>
+            </a>
+            <a class="menu-card span-4" href="#coatings">
+              <div class="panel"><img class="frame__img" src="assets/img/photo-f185411642-960.webp" alt="A machine polisher working on black paint" data-source="stand-in" data-subject="stand-in"></div>
+              <span class="t-card">Ceramic coatings</span>
+              <span class="t-small muted">System X, from $499.99</span>
+            </a>
+            <a class="menu-card span-4" href="#fleet">
+              <div class="panel"><img class="frame__img" src="assets/img/client-truck-red.jpg" alt="A red company pickup truck after a wash, parked on wet pavement" data-source="client" data-subject="work"></div>
+              <span class="t-card">Fleet and dealership</span>
+              <span class="t-small muted">On site, from $120</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#coatings">Coatings</a></div>
+      <div class="nav__item"><a class="nav__link" href="#plan">Plan</a></div>
+      <div class="nav__item"><a class="nav__link" href="#fleet">Fleet</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#book">Book a detail</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">Mobile car detailing in KV and Saint John</h1>
+        <p class="hero__lead">We detail your car, boat or RV at your home or office, with our own power, lights and over 150 feet of hose. All we need is your water.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#book">Book a detail</a><a class="btn btn--secondary" href="#services">See services</a></div>
+      </div>
+      <div class="hero__media span-6 start-7">
+        <img src="assets/img/photo-f160177783-1920.webp" srcset="assets/img/photo-f160177783.webp 1280w, assets/img/photo-f160177783-1920.webp 1920w" sizes="(max-width: 639px) 200vw, (max-width: 1023px) 160vw, 90vw" width="1920" height="1281" alt="A gloved hand wiping the hood of a black car with a microfibre cloth" style="--ly-pos: 62% 50%" fetchpriority="high" data-source="stand-in" data-subject="stand-in">
+        <div class="ly-float">
+          <div class="ly-float__row"><span class="ly-live">Open 7 days</span><span>Insured and licensed</span></div>
+          <div class="ly-float__title">We come to your home or office</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- services-list -->
+  <section class="section" id="services" style="--h: 1; --hm: 2" aria-labelledby="services-h">
+    <div class="wrap">
+      <div class="grid grid--top fill">
+        <div class="span-5">
+          <div class="section-head">
+            <h2 id="services-h">Detailing for cars, boats and RVs</h2>
+            <p>Trucks, vans, motorcycles, ATVs, campers, trailers and heavy equipment too.</p>
+          </div>
+          <ul class="rows">
+            <li><span class="rows__name">Auto detailing</span><p>Interior, exterior or full packages, from a hand wash to wax and polish.</p><span class="rows__value">Priced at booking</span></li>
+            <li><span class="rows__name">Ceramic coating</span><p>System X 9H coating with a 2-year to lifetime warranty.</p><span class="rows__value">From $499.99</span></li>
+            <li><span class="rows__name">Maintenance plan</span><p>One visit a month from April to August.</p><span class="rows__value">From $150 a month</span></li>
+            <li><span class="rows__name">Marine detailing</span><p>Wash, wax and clean, from top to bottom.</p><span class="rows__value">Price on request</span></li>
+            <li><span class="rows__name">RV and trailer detailing</span><p>Deep clean and wax, from the roof to the wheels.</p><span class="rows__value">Price on request</span></li>
+          </ul>
+        </div>
+        <div class="frame frame--photo frame--fill span-6 start-7">
+          <img class="frame__img" src="assets/img/photo-f200922636.webp" srcset="assets/img/photo-f200922636-960.webp 960w, assets/img/photo-f200922636.webp 1280w" sizes="(max-width: 1023px) 100vw, 50vw" width="1280" height="1706" alt="A hand spraying cleaner on a steering wheel and dashboard" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- moment 1: photo-chapters (how a visit goes) -->
+  <section class="section" id="visit" data-moment="photo-chapters" aria-labelledby="visit-h">
+    <div class="wrap mo-ph">
+      <div class="mo-ph__head"><h2 id="visit-h">How a mobile detail goes</h2><p>Book online with your address and vehicle type. Then we come to you.</p></div>
+      <ol class="mo-ph__list">
+        <li class="mo-ph__ch">
+          <figure class="mo-ph__pic"><img src="assets/img/photo-f186341639-1920.webp" srcset="assets/img/photo-f186341639-960.webp 960w, assets/img/photo-f186341639-1920.webp 1920w" sizes="(max-width: 639px) 250vw, 90vw" alt="A hand holding a pressure washer wand beside a black car" width="1920" height="1282" data-source="stand-in" data-subject="stand-in"></figure>
+          <h3>We set up at your door</h3>
+          <p>Power, lights and hoses come with us, so an underground parking spot works too. You supply the water tap.</p>
+        </li>
+        <li class="mo-ph__ch">
+          <figure class="mo-ph__pic"><img src="assets/img/photo-f191269170-1920.webp" srcset="assets/img/photo-f191269170-960.webp 960w, assets/img/photo-f191269170-1920.webp 1920w" sizes="(max-width: 639px) 250vw, 90vw" alt="A dark blue hatchback being rinsed with a pressure washer in a driveway" width="1920" height="1282" data-source="stand-in" data-subject="stand-in"></figure>
+          <h3>We detail it on the spot</h3>
+          <p>Leave 50 cm clear around the vehicle and allow a two-hour window from your booked time.</p>
+        </li>
+        <li class="mo-ph__ch">
+          <figure class="mo-ph__pic"><img src="assets/img/photo-f195357696-1920.webp" srcset="assets/img/photo-f195357696-960.webp 960w, assets/img/photo-f195357696-1920.webp 1920w" sizes="(max-width: 639px) 250vw, 90vw" alt="Rain beading on the polished roof of a car" width="1920" height="1424" data-source="stand-in" data-subject="stand-in"></figure>
+          <h3>You pay when it is done</h3>
+          <p>By card or cash, once the detail is complete. Every booking comes with a hanging air freshener.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- moment 2: word-highlight (the one brand line) -->
+  <section class="section statement" id="promise" data-moment="word-highlight" aria-label="About Detail Boss Mobile">
+    <div class="wrap">
+      <p class="t-label">Detail Boss Mobile</p>
+      <p class="mo-wh__text">If you&rsquo;ve got the time, we&rsquo;ve got <strong>the shine</strong>. Detail Boss Mobile is owned and operated in Quispamsis by Connolly Travis, fully insured and licensed, and uses biodegradable, water-based products on every vehicle.</p>
+    </div>
+  </section>
+
+  <!-- the dark band: ceramic coatings -->
+  <section class="section ground-inverse" id="coatings" style="--h: 1; --hm: 2" aria-labelledby="coatings-h">
+    <div class="wrap">
+      <div class="grid grid--top fill">
+        <div class="span-5">
+          <div class="section-head">
+            <h2 id="coatings-h">Ceramic coating prices and warranty</h2>
+            <p>System X is a 9H nano-ceramic layer that sheds water, road salt, tree sap and UV. We are a certified System X installer, and the coating registers to your Carfax report.</p>
+          </div>
+          <ul class="rows">
+            <li><span class="rows__name">Paint coating</span><p>2-year, 3-year, 6-year or lifetime warranty.</p><span class="rows__value">$499.99 to $899.99</span></li>
+            <li><span class="rows__name">Glass, wheel and interior coatings</span><span class="rows__value">From $79.99</span></li>
+            <li><span class="rows__name">Annual inspection</span><p>Wash, decontamination and topcoat. It keeps the warranty valid.</p><span class="rows__value">$59.99</span></li>
+          </ul>
+          <p class="stack-6"><a class="link" href="#book">Request a coating quote<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></p>
+        </div>
+        <div class="frame frame--photo frame--fill span-6 start-7">
+          <img class="frame__img" src="assets/img/photo-f185411642.webp" srcset="assets/img/photo-f185411642-960.webp 960w, assets/img/photo-f185411642.webp 1280w" sizes="(max-width: 1023px) 100vw, 50vw" width="1280" height="2274" alt="Two hands guiding a machine polisher over black paint" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- the client's own work, with the two reviews the client's site shows -->
+  <section class="section" id="work" style="--h: 1; --hm: 2" aria-labelledby="work-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-6">
+          <div class="section-head">
+            <h2 id="work-h">Customer reviews and before-and-after photos</h2>
+          </div>
+          <figure class="quote">
+            <blockquote>&ldquo;I once paid over $400 at a dealership to have my car detailed and it didn&rsquo;t even come close to how clean Jack got my interior.&rdquo;</blockquote>
+            <div class="person"><span class="avatar" aria-hidden="true">PD</span><span><span class="person__name">Pamela Dicaire</span><span class="person__role">Facebook recommendation, November 2022</span></span></div>
+          </figure>
+          <figure class="quote" style="margin-top: var(--s-7)">
+            <blockquote>&ldquo;He comes to you, cleans your vehicle in your yard and you just have to enjoy.&rdquo;</blockquote>
+            <div class="person"><span class="avatar" aria-hidden="true">MC</span><span><span class="person__name">Marcie Crawford</span><span class="person__role">Facebook recommendation, October 2022</span></span></div>
+          </figure>
+        </div>
+        <div class="frame frame--photo span-3 start-7 ratio-45">
+          <img class="frame__img" src="assets/img/client-before.jpg" width="590" height="737" alt="The back seat and floor of a truck covered in dirt, before a detail" loading="lazy" decoding="async" data-source="client" data-subject="work">
+        </div>
+        <div class="frame frame--photo span-3 start-10 ratio-45">
+          <img class="frame__img" src="assets/img/client-after.jpg" width="452" height="566" alt="The same back seat and floor, clean, after the detail" loading="lazy" decoding="async" data-source="client" data-subject="work">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- the price list (the page's one picture-less section) -->
+  <section class="section" id="plan" aria-labelledby="plan-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="plan-h">Monthly maintenance plan, April to August</h2>
+        <p>One service every four to five weeks from April 1 to August 31, for one vehicle. It starts after a complete detail, Silver package or higher, and that detail is 20% off when you buy the plan with it.</p>
+      </div>
+      <div class="grid grid--top">
+        <div class="span-5">
+          <ul class="rows">
+            <li><span class="rows__name">Coupes</span><span class="rows__value">$150 a month</span></li>
+            <li><span class="rows__name">Sedans</span><span class="rows__value">$170 a month</span></li>
+            <li><span class="rows__name">Hatchbacks and SUVs</span><span class="rows__value">$190 a month</span></li>
+            <li><span class="rows__name">Three-row SUVs and trucks</span><span class="rows__value">$210 a month</span></li>
+          </ul>
+          <p class="t-small stack-6">Prices do not include sales tax. A missed visit is not refunded or carried over. In poor weather we move the visit for free.</p>
+          <p class="stack-6"><a class="link" href="#book">Request the monthly plan<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></p>
+        </div>
+        <div class="span-6 start-7">
+          <ul class="rows">
+            <li><span class="rows__name">Every visit</span><p>Hand wash and dry, wheels and tires, exterior trim, a full vacuum with the trunk, windows inside and out, interior surfaces and leather.</p></li>
+            <li><span class="rows__name">As needed</span><p>Floor mat shampoo, stain extraction on carpet and seats, the headliner, bugs and tar, clay bar and iron decontamination.</p></li>
+            <li><span class="rows__name">Once a year</span><p>Fabric protectant, a deep leather clean and condition, and a 12-month polymer paint sealant.</p></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- fleet and dealership, with the client's own photographs -->
+  <section class="section" id="fleet" style="--h: 1; --hm: 2" aria-labelledby="fleet-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-6">
+          <div class="section-head">
+            <h2 id="fleet-h">Fleet and dealership detailing on site</h2>
+            <p>We wash, wax, correct paint and coat your vehicles where they are parked, in the Kennebecasis Valley and nearby.</p>
+          </div>
+          <ul class="rows">
+            <li><span class="rows__name">Two or more vehicles</span><span class="rows__value">5% off</span></li>
+            <li><span class="rows__name">More than five vehicles</span><span class="rows__value">10% off</span></li>
+            <li><span class="rows__name">More than ten vehicles</span><span class="rows__value">Price on request</span></li>
+            <li><span class="rows__name">Dealership cleaning</span><span class="rows__value">From $120</span></li>
+          </ul>
+          <p class="stack-6"><a class="link" href="#book">Request fleet pricing<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></p>
+        </div>
+        <div class="frame frame--photo span-3 start-7 ratio-11">
+          <img class="frame__img" src="assets/img/client-truck-red.jpg" width="380" height="380" alt="A red company pickup truck after a wash, parked on wet pavement" loading="lazy" decoding="async" data-source="client" data-subject="work">
+        </div>
+        <div class="frame frame--photo span-3 start-10 ratio-11">
+          <img class="frame__img" src="assets/img/client-truck-white.jpg" width="348" height="348" alt="A white work truck being detailed at night under lights" loading="lazy" decoding="async" data-source="client" data-subject="work">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- booking-form -->
+  <section class="section" id="book" style="--h: 1; --hm: 2" aria-labelledby="book-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5">
+          <div class="section-head">
+            <h2 id="book-h">Book a detail</h2>
+            <p>Send your address, your vehicle and the service you want. Quotes are free.</p>
+          </div>
+          <dl class="hours" data-tz="America/Moncton"><dt data-days="mon-fri">Monday to Friday</dt><dd>8:00 am to 5:30 pm</dd><dt data-days="sat">Saturday</dt><dd>7:00 am to 5:30 pm</dd><dt data-days="sun">Sunday, Moncton only</dt><dd>7:00 am to 5:30 pm</dd></dl>
+          <p class="stack-6">Refer a friend who books an interior and exterior package or a full package, and you each get $20 off. Cancel or move a booking for free up to one day ahead; after that the fee is $45.</p>
+          <p class="stack-4"><a class="link" href="tel:+15063431333">Call or text (506) 343-1333</a></p>
+          <p class="stack-4"><a class="link" href="mailto:Detailbossnb@gmail.com">Email Detailbossnb@gmail.com</a></p>
+        </div>
+        <form class="form span-6 start-7" action="mailto:Detailbossnb@gmail.com" method="post" enctype="text/plain" data-endpoint="" data-sent="Your detail request is in." novalidate>
+          <div class="field"><label for="f-name">Name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-err">
+            <p class="field__error" id="f-name-err" hidden>Write the name the booking is under.</p></div>
+          <div class="field"><label for="f-email">Email</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="f-email-err">
+            <p class="field__error" id="f-email-err" hidden>Write an email address with an @, like name@example.com.</p></div>
+          <div class="field field--full"><label for="f-address">Address of the vehicle</label>
+            <input id="f-address" name="address" type="text" autocomplete="street-address" required aria-describedby="f-address-err">
+            <p class="field__error" id="f-address-err" hidden>Write the street address where the vehicle will be.</p></div>
+          <div class="field"><label for="f-vehicle">Vehicle</label>
+            <input id="f-vehicle" name="vehicle" type="text" autocomplete="off" required aria-describedby="f-vehicle-err">
+            <p class="field__error" id="f-vehicle-err" hidden>Write the vehicle, such as a sedan, a truck or a boat.</p></div>
+          <div class="field"><label for="f-day">Preferred day</label>
+            <input id="f-day" name="day" type="text" autocomplete="off" required aria-describedby="f-day-err">
+            <p class="field__error" id="f-day-err" hidden>Write the day you would like us to come.</p></div>
+          <div class="field field--full"><label for="f-service">Service</label>
+            <textarea id="f-service" name="service" autocomplete="off" required aria-describedby="f-service-err"></textarea>
+            <p class="field__error" id="f-service-err" hidden>Write the service, such as a full detail or a ceramic coating.</p></div>
+          <div class="btn-row"><button class="btn btn--primary" type="submit">Book a detail</button></div>
+          <p class="form__status" role="status" data-form-status></p>
+          <p class="t-small">The request opens in your email app, addressed to us.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Get your car detailed in your driveway</h2>
+        <p>Kennebecasis Valley, Saint John and the surrounding areas.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="#book">Book a detail<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>Detail Boss</a>
+          <p class="footer__lede">Mobile detailing from Quispamsis, New Brunswick.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Services</h3><ul><li><a href="#services">All services</a></li><li><a href="#visit">How a visit goes</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Coatings</h3><ul><li><a href="#coatings">System X coatings</a></li><li><a href="#work">Before and after</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Plan</h3><ul><li><a href="#plan">Monthly plan prices</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Fleet</h3><ul><li><a href="#fleet">Fleet discounts</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Detail Boss Mobile</span>
+        <a href="terms.html">Terms</a>
+        <div class="socials"></div>
+        <a class="credits" href="credits.html">Photographs via Wikimedia Commons</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="#book">Book a detail</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>

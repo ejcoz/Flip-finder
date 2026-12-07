@@ -1,0 +1,11 @@
+{
+ "page": "index.html",
+ "url": null,
+ "root": null,
+ "kind": "service",
+ "category": "mobile car detailing",
+ "primary": "Book a detail",
+ "rounds": 3,
+ "start": "2026-12-07T03:29:26.410Z",
+ "by": "gate.mjs --start"
+}
