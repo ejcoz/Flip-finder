@@ -128,6 +128,10 @@ textarea.backup{width:100%;min-height:90px;background:var(--bg);border:1px solid
 .prog i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
 .prog .est{background:color-mix(in srgb,var(--good) 35%,transparent)}
 .prog .got{background:var(--good)}
+.fills{display:flex;gap:6px;align-items:center}
+.fills span{font-size:12.5px;color:var(--muted);flex:none;margin-right:2px}
+.fills .btn{flex:1;min-height:40px;padding:8px 4px}
+.fills .btn[aria-pressed="true"]{border-color:var(--good);color:var(--good)}
 .lcard.hinted{border-color:var(--good)}
 .toast{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;max-width:688px;margin:0 auto;display:grid;gap:2px;text-align:left;background:var(--raise);color:var(--fg);border:1px solid var(--good);border-radius:12px;padding:12px 14px;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .toast small{font-weight:400;color:var(--muted);font-size:12px}
@@ -144,7 +148,7 @@ textarea.backup{width:100%;min-height:90px;background:var(--bg);border:1px solid
     </div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tab-picks" aria-selected="true" type="button">Picks</button>
-      <button class="tab" role="tab" id="tab-plan" aria-selected="false" type="button">Slots</button>
+      <button class="tab" role="tab" id="tab-plan" aria-selected="false" type="button">Trades</button>
       <button class="tab" role="tab" id="tab-watch" aria-selected="false" type="button">Watch</button>
       <button class="tab" role="tab" id="tab-log" aria-selected="false" type="button">Flip log</button>
     </div>
@@ -156,7 +160,7 @@ textarea.backup{width:100%;min-height:90px;background:var(--bg);border:1px solid
     <summary>Settings <span id="settings-sum"></span></summary>
     <div class="grid">
       <div class="field"><label for="cash">Cash stack</label><input id="cash" inputmode="text" value="30m"></div>
-      <div class="field"><label for="cap">Max per item</label><input id="cap" inputmode="text" value="10m"></div>
+      <div class="field"><label for="trades">Trades at a time</label><select id="trades"><option value="1">1 (all in)</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="8">8</option></select></div>
       <div class="field"><label for="minvol">Min trades/hr (each side)</label><input id="minvol" type="number" min="0" value="10"></div>
       <div class="field"><label for="share">Your share of volume</label>
         <select id="share"><option value="0.1">10% (busy item)</option><option value="0.25" selected>25%</option><option value="0.5">50%</option><option value="1">100% (optimistic)</option></select></div>
@@ -174,9 +178,11 @@ textarea.backup{width:100%;min-height:90px;background:var(--bg);border:1px solid
 
   <section id="view-picks"><div class="list" id="list"></div></section>
   <section id="view-plan" hidden>
-    <p class="note">Greedy fill of your 8 GE slots from the top picks, capped by your max per item. Buy at the instant-sell price, sell at the instant-buy price, 2% tax already taken off.</p>
+    <p class="note" id="plan-note"></p>
     <dl class="plan-sum" id="plan-sum"></dl>
-    <div class="list" id="plan"></div>
+    <div class="list" id="plan" style="padding-bottom:0"></div>
+    <div class="h3">Next best</div>
+    <div class="list" id="plan-alt"></div>
   </section>
   <section id="view-watch" hidden><div class="list" id="watch"></div></section>
   <section id="view-log" hidden>
@@ -238,7 +244,7 @@ let watch = new Set(store.get("ff.watch", []));
 
 // ---- settings ----
 const S = store.get("ff.settings", null);
-if (S) for (const k of ["cash","cap","minvol","share"]) if (S[k] != null) $(k).value = S[k];
+if (S) for (const k of ["cash","trades","minvol","share"]) if (S[k] != null) $(k).value = S[k];
 if (S) { $("members").checked = S.members !== false; $("hidestale").checked = S.hidestale !== false; $("sound").checked = S.sound !== false; }
 if (S && S.sort) $("sort").value = S.sort;
 
@@ -248,10 +254,15 @@ function parseGp(s){
   return Math.floor(parseFloat(m[1]) * ({"":1,k:1e3,m:1e6,b:1e9})[m[2]]);
 }
 function settings(){
-  const cash = parseGp($("cash").value), cap = parseGp($("cap").value);
+  const typed = parseGp($("cash").value), cash = isFinite(typed) && typed > 0 ? typed : 30e6;
+  const trades = +$("trades").value || 2;
+  // Each new trade gets an equal share of whatever isn't already in an open flip
+  const open = flips.filter(f => f.status !== "done");
+  const free = Math.max(0, cash - open.reduce((a, f) => a + f.qty * f.buy, 0));
+  const left = Math.max(0, trades - open.length);
   return {
-    cash: isFinite(cash) && cash > 0 ? cash : 30e6,
-    cap: isFinite(cap) && cap > 0 ? cap : 10e6,
+    cash, trades, free, left,
+    cap: left && free >= 1000 ? free / left : cash / trades,
     minvol: Math.max(0, +$("minvol").value || 0),
     share: +$("share").value || 0.25,
     members: $("members").checked, hidestale: $("hidestale").checked,
@@ -260,8 +271,8 @@ function settings(){
 }
 function saveSettings(){
   const s = settings();
-  store.set("ff.settings", {cash:$("cash").value, cap:$("cap").value, minvol:$("minvol").value, share:$("share").value, members:s.members, hidestale:s.hidestale, sound:$("sound").checked, sort:s.sort});
-  $("settings-sum").textContent = `${short(s.cash)} stack · ${short(s.cap)}/item · ${s.members ? "P2P" : "F2P"}`;
+  store.set("ff.settings", {cash:$("cash").value, trades:$("trades").value, minvol:$("minvol").value, share:$("share").value, members:s.members, hidestale:s.hidestale, sound:$("sound").checked, sort:s.sort});
+  $("settings-sum").textContent = `${short(s.cash)} stack · ${s.trades} trade${s.trades > 1 ? "s" : ""} · ${s.members ? "P2P" : "F2P"}`;
 }
 
 // ---- formatting ----
@@ -285,6 +296,8 @@ function ago(sec){
   return `${Math.round(sec/3600)}h ago`;
 }
 const tax = sell => sell >= 50 ? Math.min(Math.floor(sell * TAX_RATE), TAX_CAP) : 0;
+const breakEven = buy => { if (buy < 50) return buy; let x = Math.min(Math.floor(buy / (1 - TAX_RATE)), buy + TAX_CAP); while (x - tax(x) < buy) x++; return x; };
+const hrs = h => h < 1 ? `${Math.max(5, Math.round(h * 12) * 5)}m` : `${h.toFixed(1)}h`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const iconUrl = icon => "https://oldschool.runescape.wiki/images/" + encodeURIComponent(icon.replace(/ /g, "_"));
 
@@ -355,6 +368,30 @@ function ranked(s, ignoreFilters){
   return keep;
 }
 
+// Big single trades: skip anything flagged, and trust the smaller of the live margin and the last hour's average margin
+function bigTrades(s){
+  const busy = new Set(flips.filter(f => f.status !== "done").map(f => f.itemId));
+  return analyse(s).filter(r => {
+    if (busy.has(r.id) || r.flags.length || (!s.members && r.it.members) || r.minVol < s.minvol) return false;
+    if (!r.avgHigh || !r.avgLow) return false;
+    r.safe = Math.min(r.margin, r.avgHigh - tax(r.avgHigh) - r.avgLow);
+    r.room = r.limit - limitUsed(r.id).qty;
+    return r.safe > 0 && r.room > 0;
+  });
+}
+const sizeTrade = (r, budget) => Math.max(0, Math.min(r.room, r.byVol, Math.floor(budget / r.buy)));
+function bestTrade(rows, budget){
+  return rows.map(r => { const qty = sizeTrade(r, budget); return { r, qty, cost: qty * r.buy, profit: qty * r.safe }; })
+    .filter(x => x.profit >= 1000)
+    // Trades that put at least 60% of the budget to work come first, so a cheap item can't leave most of the stack idle
+    .sort((a, b) => ((b.cost >= budget * .6) - (a.cost >= budget * .6)) || b.profit - a.profit);
+}
+function tradeExtra(x, s, slot){
+  const share = Math.max(0.01, s.share), low = Math.floor(x.r.sell * .97), drop = (low - tax(low) - x.r.buy) * x.qty;
+  return { slot, qty: x.qty, cost: x.cost, profit: x.profit,
+    line: `Costs ${short(x.cost)} (${Math.round(x.cost / s.cash * 100)}% of stack) · buy ~${hrs(x.qty / (x.r.lv * share))}, sell ~${hrs(x.qty / (x.r.hv * share))}<br>Break-even sell ${comma(breakEven(x.r.buy))} · ${drop < 0 ? `a 3% price drop loses ${short(-drop)}` : "survives a 3% price drop"}` };
+}
+
 // ---- render ----
 function card(r, extra){
   const star = watch.has(r.id) ? `<span class="chip star">Watching</span>` : "";
@@ -366,7 +403,7 @@ function card(r, extra){
     <div class="profit">${gp(extra?.profit ?? r.p4h)}</div>
     <div class="sub num">${gp(r.buy, true)} → ${gp(r.sell, true)} · <b class="${r.margin > 0 ? "pos" : "neg"}">${r.margin > 0 ? "+" : ""}${comma(r.margin)}</b> ea · ${(r.roi*100).toFixed(1)}%</div>
     <div class="per">${extra?.qty != null ? `${comma(extra.qty)} qty` : "per 4h"}</div>
-    <div class="sub" style="grid-column:2 / -1">Limit ${lim} · ${comma(r.hv)}/${comma(r.lv)} trades/hr · ${extra?.qty == null ? `buy ${comma(r.qty)}` : `costs ${short(extra.cost)}`}</div>
+    <div class="sub" style="grid-column:2 / -1">${extra?.line ? extra.line + "<br>" : ""}Limit ${lim} · ${comma(r.hv)}/${comma(r.lv)} trades/hr${extra?.qty == null ? ` · buy ${comma(r.qty)}` : ""}</div>
     ${chips ? `<div class="chips">${chips}</div>` : ""}
   </button>`;
 }
@@ -379,26 +416,26 @@ function render(){
   const age = (Date.now() - lastLoad) / 1000;
   $("updated").textContent = `Live OSRS Wiki prices · updated ${ago(age)}`;
   const picks = ranked(s);
-  $("count").textContent = view === "picks" ? `${picks.length} flips match` : view === "plan" ? "Best use of your slots" : view === "log" ? "Your flips" : `${watch.size} watched`;
+  $("count").textContent = view === "picks" ? `${picks.length} flips match` : view === "plan" ? `${s.trades - s.left} of ${s.trades} trades running` : view === "log" ? "Your flips" : `${watch.size} watched`;
   $("sortwrap").hidden = view !== "picks";
 
   if (view === "picks") {
     $("list").innerHTML = picks.length ? picks.slice(0, 60).map(r => card(r)).join("")
-      : `<div class="empty">No flips match. Lower the minimum trades per hour or raise your max per item.</div>`;
+      : `<div class="empty">No flips match. Lower the minimum trades per hour or try fewer trades at a time.</div>`;
   }
   if (view === "plan") {
-    let cash = s.cash, used = 0, profit = 0; const slots = [];
-    const byP = ranked({...s, sort: "p4h"});
-    for (const r of byP) {
-      if (slots.length >= 8 || cash < 1000) break;
-      const q = qtyFor(r, Math.min(cash, s.cap)); if (q <= 0) continue;
-      const cost = q * r.buy, pr = q * r.margin;
-      if (pr < 1000) continue;
-      cash -= cost; used += cost; profit += pr;
-      slots.push(card(r, {slot: slots.length + 1, qty: q, cost, profit: pr}));
+    let rows = bigTrades(s), cash = s.free, used = 0, profit = 0; const picked = [];
+    while (picked.length < s.left && cash >= 1000) {
+      const x = bestTrade(rows, cash / (s.left - picked.length))[0]; if (!x) break;
+      cash -= x.cost; used += x.cost; profit += x.profit; picked.push(x);
+      rows = rows.filter(r => r !== x.r);
     }
-    $("plan-sum").innerHTML = `<div><dt>Capital used</dt><dd>${gp(used)}</dd></div><div><dt>Est. profit</dt><dd>${gp(profit)}</dd></div><div><dt>Return</dt><dd class="num">${used ? (profit/used*100).toFixed(1) : "0"}%</dd></div>`;
-    $("plan").innerHTML = slots.join("") || `<div class="empty">Nothing worth a slot right now. Try a lower minimum volume.</div>`;
+    const running = s.trades - s.left;
+    $("plan-note").textContent = `Splits your stack across ${s.trades} trade${s.trades > 1 ? "s" : ""}. Favours items that can absorb the money, skips anything with a warning, and estimates profit from the lower of the live and 1-hour margins, after tax.`;
+    $("plan-sum").innerHTML = `<div><dt>Capital used</dt><dd>${gp(used)}</dd></div><div><dt>Est. profit</dt><dd>${gp(profit)}</dd></div><div><dt>Sits idle</dt><dd>${gp(Math.max(0, cash))}</dd></div>`;
+    $("plan").innerHTML = picked.map((x, i) => card(x.r, tradeExtra(x, s, running + i + 1))).join("")
+      || `<div class="empty">${!s.left ? "All your trades are running. Finish one in the Flip log to free up a spot." : s.free < 1000 ? "Your whole stack is in open flips. If you have more gp, raise Cash stack in Settings." : "Nothing is worth this much of your stack right now. Check back later."}</div>`;
+    $("plan-alt").innerHTML = bestTrade(rows, s.cap).slice(0, 6).map(x => card(x.r, tradeExtra(x, s))).join("") || `<div class="empty">No other trades pass the checks right now.</div>`;
   }
   if (view === "watch") {
     const all = ranked(s, true).filter(r => watch.has(r.id));
@@ -423,7 +460,7 @@ async function openSheet(id){
     ["Buy limit / 4h", `<span class="num">${r.limit ? comma(r.limit) : "Unknown"}</span>`], ["Your qty", `<span class="num">${comma(r.qty)}</span>`],
     ["Profit / 4h", gp(r.p4h)], ["Capital needed", gp(r.qty * r.buy)],
     ["1h avg sell", r.avgHigh ? gp(r.avgHigh, true) : "–"], ["1h avg buy", r.avgLow ? gp(r.avgLow, true) : "–"],
-    ["Trades/hr", `<span class="num">${comma(r.hv)} / ${comma(r.lv)}</span>`], ["Last trade", `<span class="num">${ago(r.age*60)}</span>`]
+    ["Trades/hr", `<span class="num">${comma(r.hv)} / ${comma(r.lv)}</span>`], ["Break-even sell", gp(breakEven(r.buy), true)], ["Last trade", `<span class="num">${ago(r.age*60)}</span>`]
   ];
   $("sh-kv").innerHTML = kv.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   const slug = encodeURIComponent(r.it.name.replace(/ /g, "_"));
@@ -560,8 +597,19 @@ function estimate(f){
   if (!n && f.hint) n = 1; // a trade at your price showed up but isn't in the 5-minute data yet
   return Math.min(n, f.qty);
 }
+// Game alerts report 25/50/75/100% of the whole offer. Sales already recorded have left f.qty, so measure against the listed size.
+const offerSize = f => f.status === "selling" ? Math.max(f.listQty || 0, f.qty) : f.qty;
+const recorded = f => offerSize(f) - f.qty;
+const confirmed = f => (f.status === "buying" ? f.got : f.soldGot) || 0;
+function fillButtons(f){
+  const size = offerSize(f), at = recorded(f) + confirmed(f);
+  const steps = size >= 50 ? [25, 50, 75, 100] : [100];
+  const reached = steps.filter(p => at >= Math.ceil(size * p / 100)).pop();
+  return `<div class="fills" role="group" aria-label="Game alert said"><span>Alert said</span>${steps.map(p =>
+    `<button class="btn" type="button" data-act="pct" data-pct="${p}" data-id="${f.id}" aria-pressed="${p === reached}">${size < 50 ? (f.status === "buying" ? "All bought" : "All sold") : p + "%"}</button>`).join("")}</div>`;
+}
 function progress(f){
-  const est = estimate(f), got = f.status === "buying" ? (f.got || 0) : 0, q = f.qty;
+  const est = estimate(f), got = confirmed(f), q = f.qty;
   const pct = x => Math.max(0, Math.min(100, x / q * 100)).toFixed(1);
   const verb = f.status === "buying" ? "bought" : "sold";
   const label = [
@@ -661,7 +709,7 @@ function renderLog(){
     if (sellOpen === f.id && formKind === "sell") form = `
       <form class="form" data-form="sell" data-id="${f.id}">
         <div class="field"><label for="fp-${f.id}">Sold at each</label><input id="fp-${f.id}" inputmode="text" value="${f.target}"></div>
-        <div class="field"><label for="fq-${f.id}">Qty sold so far</label><input id="fq-${f.id}" inputmode="numeric" value="${f.qty}"></div>
+        <div class="field"><label for="fq-${f.id}">Qty sold so far</label><input id="fq-${f.id}" inputmode="numeric" value="${f.soldGot || f.qty}"></div>
         <div class="btns full"><button class="btn primary" type="submit">Confirm sale</button><button class="btn" type="button" data-act="cancel">Cancel</button></div>
       </form>`;
     const del = `<button class="btn danger" type="button" data-act="del" data-id="${f.id}">${armed === f.id ? "Tap again to delete" : f.status === "buying" ? "Cancelled" : "Delete"}</button>`;
@@ -676,7 +724,7 @@ function renderLog(){
       <div class="sub"><b>${STAGE[f.status]}</b> · ${when}</div>
       <div class="sub num">${comma(f.qty)} × ${gp(f.buy, true)} → ${f.status === "selling" ? "listed" : "plan"} ${gp(f.target, true)}${live ? ` · live ${gp(live, true)}` : ""}</div>
       <div class="sub">${resetAt > Date.now() ? `Buy limit resets in ${until(resetAt)}` : "Buy limit has reset"}</div>
-      ${f.status === "buying" || f.status === "selling" ? progress(f) : ""}
+      ${f.status === "buying" || f.status === "selling" ? progress(f) + (form ? "" : fillButtons(f)) : ""}
       ${hint ? `<div class="chips" style="grid-column:auto">${hint}</div>` : ""}
       ${form || `<div class="btns">${actions}</div>`}
     </div>`;
@@ -695,7 +743,7 @@ $("sh-log").onclick = () => {
   const r = openRow; if (!r) return;
   const s = settings(), used = limitUsed(r.id);
   const left = r.limit ? Math.max(0, r.limit - used.qty) : Infinity;
-  const q = Math.min(left, Math.floor(Math.min(s.cash, s.cap) / r.buy)) || r.qty || 1;
+  const q = Math.min(left, r.byVol || Infinity, Math.floor(Math.min(s.cash, s.cap) / r.buy)) || r.qty || 1;
   $("bf-qty").value = isFinite(q) ? q : 1;
   $("bf-price").value = r.buy; $("bf-target").value = r.sell;
   $("buy-form").hidden = false; $("sh-log").hidden = true;
@@ -718,6 +766,18 @@ $("view-log").addEventListener("click", e => {
   const b = e.target.closest("button[data-act]"); if (!b) return;
   const id = b.dataset.id, act = b.dataset.act;
   if (act === "bought" || act === "list" || act === "sell" || act === "got") { sellOpen = id; formKind = act; armed = null; renderLog(); const i = $("fp-" + id) || $("fq-" + id); if (i) i.focus(); }
+  if (act === "pct") {
+    const pct = +b.dataset.pct; let done = null;
+    changeFlips(() => {
+      normalize(flips);
+      const f = flips.find(x => x.id === id); if (!f) return;
+      const n = Math.max(0, Math.min(f.qty, Math.ceil(offerSize(f) * pct / 100) - recorded(f)));
+      if (f.status === "buying") f.got = n; else if (f.status === "selling") f.soldGot = n; else return;
+      f.hint = false; f.checkFrom = Date.now();
+      if (pct === 100) done = f.status === "buying" ? "bought" : "sell";
+    });
+    armed = null; sellOpen = done ? id : null; formKind = done; renderLog();
+  }
   if (act === "cancel") { sellOpen = null; formKind = null; renderLog(); }
   if (act === "del") {
     if (armed === id) { changeFlips(() => { flips = flips.filter(f => f.id !== id); }); armed = null; }
@@ -738,18 +798,25 @@ $("view-log").addEventListener("submit", e => {
   changeFlips(() => {
     normalize(flips);
     const f = flips.find(x => x.id === fid); if (!f) return;
+    const record = (q, at) => {
+      const taxPaid = tax(at) * q;
+      flips.push({ id: uid(), itemId: f.itemId, name: f.name, icon: f.icon, qty: q, buy: f.buy, sell: at, taxPaid, profit: at * q - taxPaid - f.buy * q, boughtAt: f.boughtAt, placedAt: f.placedAt, soldAt: now, status: "done" });
+      if (q >= f.qty) flips = flips.filter(x => x.id !== f.id); else { f.qty -= q; f.soldGot = Math.max(0, (f.soldGot || 0) - q); }
+    };
     if (kind === "got") {
       f.got = Math.min(f.qty, qIn); f.hint = false; f.checkFrom = now;
     } else if (kind === "bought") {
       f.qty = Math.max(1, qIn); f.filledAt = now; f.target = price; f.hint = false;
-      f.status = then; f.checkFrom = null; f.estFrom = null; if (then === "selling") f.listedAt = now;
+      f.status = then; f.checkFrom = null; f.estFrom = null; if (then === "selling") { f.listedAt = now; f.listQty = f.qty; f.soldGot = 0; }
     } else if (kind === "list") {
+      // Changing the price starts a new offer, so bank what already sold at the old price first
+      if (f.status === "selling" && f.soldGot) record(f.soldGot, f.target);
+      f.listQty = f.qty; f.soldGot = 0;
       f.target = price; f.status = "selling"; f.listedAt = now; f.hint = false; f.checkFrom = null; f.estFrom = null;
     } else if (kind === "sell") {
       const q = Math.min(f.qty, qIn);
-      const taxPaid = tax(price) * q, profit = (price * q) - taxPaid - (f.buy * q);
-      flips.push({ id: uid(), itemId: f.itemId, name: f.name, icon: f.icon, qty: q, buy: f.buy, sell: price, taxPaid, profit, boughtAt: f.boughtAt, placedAt: f.placedAt, soldAt: now, status: "done" });
-      if (q >= f.qty) flips = flips.filter(x => x.id !== f.id); else { f.qty -= q; f.hint = false; f.checkFrom = now; f.estFrom = now; }
+      if (!f.listQty) f.listQty = f.qty;
+      record(q, price); f.hint = false; f.checkFrom = now; f.estFrom = now;
     }
   });
   sellOpen = null; formKind = null; renderLog();
@@ -784,7 +851,7 @@ $("tab-plan").onclick = () => setView("plan");
 $("tab-watch").onclick = () => setView("watch");
 $("tab-log").onclick = () => setView("log");
 $("toast").onclick = () => { $("toast").hidden = true; closeSheet(); setView("log"); };
-for (const id of ["cash","cap","minvol","share","members","hidestale","sound","sort"]) $(id).addEventListener("change", render);
+for (const id of ["cash","trades","minvol","share","members","hidestale","sound","sort"]) $(id).addEventListener("change", render);
 let qt; $("q").addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(render, 150); });
 document.addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openSheet(+c.dataset.id); });
 $("scrim").onclick = closeSheet; $("sh-close").onclick = closeSheet;
