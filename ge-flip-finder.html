@@ -160,7 +160,7 @@ textarea.backup{width:100%;min-height:90px;background:var(--bg);border:1px solid
     <summary>Settings <span id="settings-sum"></span></summary>
     <div class="grid">
       <div class="field"><label for="cash">Cash stack</label><input id="cash" inputmode="text" value="30m"></div>
-      <div class="field"><label for="trades">Trades at a time</label><select id="trades"><option value="1">1 (all in)</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="8">8</option></select></div>
+      <div class="field"><label for="trades">Trades at a time</label><select id="trades"><option value="auto" selected>Auto (most profit)</option><option value="1">1 (all in)</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="8">8</option></select></div>
       <div class="field"><label for="minvol">Min trades/hr (each side)</label><input id="minvol" type="number" min="0" value="10"></div>
       <div class="field"><label for="share">Your share of volume</label>
         <select id="share"><option value="0.1">10% (busy item)</option><option value="0.25" selected>25%</option><option value="0.5">50%</option><option value="1">100% (optimistic)</option></select></div>
@@ -244,7 +244,7 @@ let watch = new Set(store.get("ff.watch", []));
 
 // ---- settings ----
 const S = store.get("ff.settings", null);
-if (S && !(S.v >= 2)) delete S.trades; // the default moved from 2 to 4 trades
+if (S && !(S.v >= 3)) delete S.trades; // the default is now Auto
 if (S) for (const k of ["cash","trades","minvol","share"]) if (S[k] != null) $(k).value = S[k];
 if (S) { $("members").checked = S.members !== false; $("hidestale").checked = S.hidestale !== false; $("sound").checked = S.sound !== false; }
 if (S && S.sort) $("sort").value = S.sort;
@@ -256,14 +256,14 @@ function parseGp(s){
 }
 function settings(){
   const typed = parseGp($("cash").value), cash = isFinite(typed) && typed > 0 ? typed : 30e6;
-  const trades = +$("trades").value || 4;
+  const auto = $("trades").value === "auto", trades = auto ? 8 : +$("trades").value || 8;
   // Each new trade gets an equal share of whatever isn't already in an open flip
   const open = flips.filter(f => f.status !== "done");
   const free = Math.max(0, cash - open.reduce((a, f) => a + f.qty * f.buy, 0));
-  const left = Math.max(0, trades - open.length);
+  const left = Math.max(0, trades - (auto ? open.filter(f => f.status !== "holding") : open).length);
   return {
-    cash, trades, free, left,
-    cap: left && free >= 1000 ? free / left : cash / trades,
+    cash, trades, auto, free, left,
+    cap: auto ? (free >= 1000 ? free : cash) : left && free >= 1000 ? free / left : cash / trades,
     minvol: Math.max(0, +$("minvol").value || 0),
     share: +$("share").value || 0.25,
     members: $("members").checked, hidestale: $("hidestale").checked,
@@ -272,8 +272,8 @@ function settings(){
 }
 function saveSettings(){
   const s = settings();
-  store.set("ff.settings", {v:2, cash:$("cash").value, trades:$("trades").value, minvol:$("minvol").value, share:$("share").value, members:s.members, hidestale:s.hidestale, sound:$("sound").checked, sort:s.sort});
-  $("settings-sum").textContent = `${short(s.cash)} stack · ${s.trades} trade${s.trades > 1 ? "s" : ""} · ${s.members ? "P2P" : "F2P"}`;
+  store.set("ff.settings", {v:3, cash:$("cash").value, trades:$("trades").value, minvol:$("minvol").value, share:$("share").value, members:s.members, hidestale:s.hidestale, sound:$("sound").checked, sort:s.sort});
+  $("settings-sum").textContent = `${short(s.cash)} stack · ${s.auto ? "auto trades" : s.trades + " trade" + (s.trades > 1 ? "s" : "")} · ${s.members ? "P2P" : "F2P"}`;
 }
 
 // ---- formatting ----
@@ -386,6 +386,36 @@ function bestTrade(rows, budget){
     .filter(x => x.profit >= 1000)
     .sort((a, b) => b.profit - a.profit);
 }
+// Most total profit from this much gp and this many slots. Each item is scored on profit minus a "rent" on the gp it
+// ties up; raising the rent until the best few fit the budget finds the mix that uses the money best.
+function planTrades(rows, budget, slots){
+  if (!slots || budget < 1000) return [];
+  const all = bestTrade(rows, budget);
+  const pick = rent => all.map(x => [x.profit - rent * x.cost, x]).filter(a => a[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, slots).map(a => a[1]);
+  const cost = list => list.reduce((a, x) => a + x.cost, 0), gain = list => list.reduce((a, x) => a + x.profit, 0);
+  // Buy in full by best return, then spend what's left on the items that didn't fit whole
+  const fill = list => {
+    const out = list.map(x => ({...x})).sort((a, b) => b.r.safe / b.r.buy - a.r.safe / a.r.buy);
+    let cash = budget;
+    for (const x of out) { x.qty = sizeTrade(x.r, cash); x.cost = x.qty * x.r.buy; x.profit = x.qty * x.r.safe; cash -= x.cost; }
+    const kept = out.filter(x => x.profit >= 1000);
+    while (kept.length < slots) {
+      const x = bestTrade(rows.filter(r => !kept.some(k => k.r === r)), cash)[0]; if (!x) break;
+      kept.push(x); cash -= x.cost;
+    }
+    return kept;
+  };
+  let lo = 0, hi = 1, best = fill(pick(0));
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2, list = pick(mid), plan = fill(list);
+    if (gain(plan) > gain(best)) best = plan;
+    if (cost(list) > budget) lo = mid; else hi = mid;
+  }
+  // A slot that adds under 3% of the total isn't worth the tapping
+  const total = gain(best);
+  return best.filter(x => x.profit >= total * .03).sort((a, b) => b.profit - a.profit);
+}
+let planned = new Map();
 function tradeExtra(x, s, slot){
   const share = Math.max(0.01, s.share), low = Math.floor(x.r.sell * .97), drop = (low - tax(low) - x.r.buy) * x.qty;
   return { slot, qty: x.qty, cost: x.cost, profit: x.profit,
@@ -416,7 +446,7 @@ function render(){
   const age = (Date.now() - lastLoad) / 1000;
   $("updated").textContent = `Live OSRS Wiki prices · updated ${ago(age)}`;
   const picks = ranked(s);
-  $("count").textContent = view === "picks" ? `${picks.length} flips match` : view === "plan" ? `${s.trades - s.left} of ${s.trades} trades running` : view === "log" ? "Your flips" : `${watch.size} watched`;
+  $("count").textContent = view === "picks" ? `${picks.length} flips match` : view === "plan" ? `${s.trades - s.left} of ${s.trades} ${s.auto ? "GE slots" : "trades"} in use` : view === "log" ? "Your flips" : `${watch.size} watched`;
   $("sortwrap").hidden = view !== "picks";
 
   if (view === "picks") {
@@ -424,20 +454,12 @@ function render(){
       : `<div class="empty">No flips match. Lower the minimum trades per hour or try fewer trades at a time.</div>`;
   }
   if (view === "plan") {
-    let rows = bigTrades(s), cash = s.free, used = 0, profit = 0; const picked = [];
-    while (picked.length < s.left && cash >= 1000) {
-      const x = bestTrade(rows, cash / (s.left - picked.length))[0]; if (!x) break;
-      cash -= x.cost; used += x.cost; profit += x.profit; picked.push(x);
-      rows = rows.filter(r => r !== x.r);
-    }
-    // Put leftover gp into the picks that still have room, best return first
-    for (const x of [...picked].sort((a, b) => b.r.safe / b.r.buy - a.r.safe / a.r.buy)) {
-      const add = sizeTrade(x.r, x.cost + cash) - x.qty; if (add <= 0) continue;
-      x.qty += add; x.cost += add * x.r.buy; x.profit += add * x.r.safe;
-      cash -= add * x.r.buy; used += add * x.r.buy; profit += add * x.r.safe;
-    }
+    const all = bigTrades(s), picked = planTrades(all, s.free, s.left);
+    const used = picked.reduce((a, x) => a + x.cost, 0), profit = picked.reduce((a, x) => a + x.profit, 0), cash = s.free - used;
+    const rows = all.filter(r => !picked.some(x => x.r === r));
+    planned = new Map(picked.map(x => [x.r.id, x.qty]));
     const running = s.trades - s.left;
-    $("plan-note").textContent = `Splits your stack across ${s.trades} trade${s.trades > 1 ? "s" : ""}. Ranked purely by profit. Skips anything with a warning, and estimates profit from the lower of the live and 1-hour margins, after tax.`;
+    $("plan-note").textContent = `${s.auto ? "Picks however many trades make the most profit" : "The most profit from " + s.trades + " trade" + (s.trades > 1 ? "s" : "")}. Skips anything with a warning, and uses the lower of the live and 1-hour margins, after tax.`;
     $("plan-sum").innerHTML = `<div><dt>Capital used</dt><dd>${gp(used)}</dd></div><div><dt>Est. profit</dt><dd>${gp(profit)}</dd></div><div><dt>Sits idle</dt><dd>${gp(Math.max(0, cash))}</dd></div>`;
     $("plan").innerHTML = picked.map((x, i) => card(x.r, tradeExtra(x, s, running + i + 1))).join("")
       || `<div class="empty">${!s.left ? "All your trades are running. Finish one in the Flip log to free up a spot." : s.free < 1000 ? "Your whole stack is in open flips. If you have more gp, raise Cash stack in Settings." : "Nothing is worth this much of your stack right now. Check back later."}</div>`;
@@ -750,7 +772,7 @@ $("sh-log").onclick = () => {
   const s = settings(), used = limitUsed(r.id);
   const left = r.limit ? Math.max(0, r.limit - used.qty) : Infinity;
   const q = Math.min(left, r.byVol || Infinity, Math.floor(Math.min(s.cash, s.cap) / r.buy)) || r.qty || 1;
-  $("bf-qty").value = isFinite(q) ? q : 1;
+  $("bf-qty").value = (view === "plan" && planned.get(r.id)) || (isFinite(q) ? q : 1);
   $("bf-price").value = r.buy; $("bf-target").value = r.sell;
   $("buy-form").hidden = false; $("sh-log").hidden = true;
   $("bf-qty").focus();
