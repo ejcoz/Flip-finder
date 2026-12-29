@@ -160,7 +160,7 @@ textarea.backup{width:100%;min-height:90px;background:var(--bg);border:1px solid
     <summary>Settings <span id="settings-sum"></span></summary>
     <div class="grid">
       <div class="field"><label for="cash">Cash stack</label><input id="cash" inputmode="text" value="30m"></div>
-      <div class="field"><label for="trades">Trades at a time</label><select id="trades"><option value="1">1 (all in)</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="8">8</option></select></div>
+      <div class="field"><label for="trades">Trades at a time</label><select id="trades"><option value="1">1 (all in)</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="8">8</option></select></div>
       <div class="field"><label for="minvol">Min trades/hr (each side)</label><input id="minvol" type="number" min="0" value="10"></div>
       <div class="field"><label for="share">Your share of volume</label>
         <select id="share"><option value="0.1">10% (busy item)</option><option value="0.25" selected>25%</option><option value="0.5">50%</option><option value="1">100% (optimistic)</option></select></div>
@@ -244,6 +244,7 @@ let watch = new Set(store.get("ff.watch", []));
 
 // ---- settings ----
 const S = store.get("ff.settings", null);
+if (S && !(S.v >= 2)) delete S.trades; // the default moved from 2 to 4 trades
 if (S) for (const k of ["cash","trades","minvol","share"]) if (S[k] != null) $(k).value = S[k];
 if (S) { $("members").checked = S.members !== false; $("hidestale").checked = S.hidestale !== false; $("sound").checked = S.sound !== false; }
 if (S && S.sort) $("sort").value = S.sort;
@@ -255,7 +256,7 @@ function parseGp(s){
 }
 function settings(){
   const typed = parseGp($("cash").value), cash = isFinite(typed) && typed > 0 ? typed : 30e6;
-  const trades = +$("trades").value || 2;
+  const trades = +$("trades").value || 4;
   // Each new trade gets an equal share of whatever isn't already in an open flip
   const open = flips.filter(f => f.status !== "done");
   const free = Math.max(0, cash - open.reduce((a, f) => a + f.qty * f.buy, 0));
@@ -271,7 +272,7 @@ function settings(){
 }
 function saveSettings(){
   const s = settings();
-  store.set("ff.settings", {cash:$("cash").value, trades:$("trades").value, minvol:$("minvol").value, share:$("share").value, members:s.members, hidestale:s.hidestale, sound:$("sound").checked, sort:s.sort});
+  store.set("ff.settings", {v:2, cash:$("cash").value, trades:$("trades").value, minvol:$("minvol").value, share:$("share").value, members:s.members, hidestale:s.hidestale, sound:$("sound").checked, sort:s.sort});
   $("settings-sum").textContent = `${short(s.cash)} stack · ${s.trades} trade${s.trades > 1 ? "s" : ""} · ${s.members ? "P2P" : "F2P"}`;
 }
 
@@ -383,8 +384,7 @@ const sizeTrade = (r, budget) => Math.max(0, Math.min(r.room, r.byVol, Math.floo
 function bestTrade(rows, budget){
   return rows.map(r => { const qty = sizeTrade(r, budget); return { r, qty, cost: qty * r.buy, profit: qty * r.safe }; })
     .filter(x => x.profit >= 1000)
-    // Trades that put at least 60% of the budget to work come first, so a cheap item can't leave most of the stack idle
-    .sort((a, b) => ((b.cost >= budget * .6) - (a.cost >= budget * .6)) || b.profit - a.profit);
+    .sort((a, b) => b.profit - a.profit);
 }
 function tradeExtra(x, s, slot){
   const share = Math.max(0.01, s.share), low = Math.floor(x.r.sell * .97), drop = (low - tax(low) - x.r.buy) * x.qty;
@@ -430,8 +430,14 @@ function render(){
       cash -= x.cost; used += x.cost; profit += x.profit; picked.push(x);
       rows = rows.filter(r => r !== x.r);
     }
+    // Put leftover gp into the picks that still have room, best return first
+    for (const x of [...picked].sort((a, b) => b.r.safe / b.r.buy - a.r.safe / a.r.buy)) {
+      const add = sizeTrade(x.r, x.cost + cash) - x.qty; if (add <= 0) continue;
+      x.qty += add; x.cost += add * x.r.buy; x.profit += add * x.r.safe;
+      cash -= add * x.r.buy; used += add * x.r.buy; profit += add * x.r.safe;
+    }
     const running = s.trades - s.left;
-    $("plan-note").textContent = `Splits your stack across ${s.trades} trade${s.trades > 1 ? "s" : ""}. Favours items that can absorb the money, skips anything with a warning, and estimates profit from the lower of the live and 1-hour margins, after tax.`;
+    $("plan-note").textContent = `Splits your stack across ${s.trades} trade${s.trades > 1 ? "s" : ""}. Ranked purely by profit. Skips anything with a warning, and estimates profit from the lower of the live and 1-hour margins, after tax.`;
     $("plan-sum").innerHTML = `<div><dt>Capital used</dt><dd>${gp(used)}</dd></div><div><dt>Est. profit</dt><dd>${gp(profit)}</dd></div><div><dt>Sits idle</dt><dd>${gp(Math.max(0, cash))}</dd></div>`;
     $("plan").innerHTML = picked.map((x, i) => card(x.r, tradeExtra(x, s, running + i + 1))).join("")
       || `<div class="empty">${!s.left ? "All your trades are running. Finish one in the Flip log to free up a spot." : s.free < 1000 ? "Your whole stack is in open flips. If you have more gp, raise Cash stack in Settings." : "Nothing is worth this much of your stack right now. Check back later."}</div>`;
